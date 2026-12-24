@@ -1,0 +1,6 @@
+external_id,name,address,city,state,price,longitude,latitude,source
+sample-1,Sample A,Illustrative stop,Demo,PA,3.9,-76.664996,40.990154,synthetic
+sample-2,Sample B,Illustrative stop,Demo,PA,3.12,-79.08156,41.170081,synthetic
+sample-3,Sample C,Illustrative stop,Demo,OH,3.84,-81.248987,41.24587,synthetic
+sample-4,Sample D,Illustrative stop,Demo,OH,3.52,-83.49869,41.538521,synthetic
+sample-5,Sample E,Illustrative stop,Demo,IN,3.15,-85.700625,41.747132,synthetic

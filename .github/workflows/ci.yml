@@ -1,0 +1,29 @@
+name: Django
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:16-3.5
+        env:
+          POSTGRES_USER: fuelroute
+          POSTGRES_DB: fuelroute
+          POSTGRES_PASSWORD: test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U fuelroute" --health-interval 5s --health-retries 10
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PASSWORD: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y gdal-bin
+      - run: pip install -r requirements.txt
+      - run: python manage.py check && python manage.py makemigrations --check --dry-run
+      - run: python manage.py collectstatic --noinput
+      - run: ruff check && ruff format --check
+      - run: pytest --cov=routes
+      - run: python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yml

@@ -1,0 +1,644 @@
+{
+  "info": {
+    "name": "FuelRoute",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 \u00b7 Health",
+      "item": [
+        {
+          "name": "health",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/health/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ready",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/ready/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 \u00b7 Reproducible sample",
+      "item": [
+        {
+          "name": "One stop",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/routes/optimize/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"New York, NY\",\n  \"finish\": \"Chicago, IL\",\n  \"demo\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "if(r.success){",
+                  "pm.environment.set('route_id',r.route_id);",
+                  "pm.environment.set('map_url',r.map.url);",
+                  "pm.test('Fuel conservation and purchase costs',()=>{",
+                  "pm.expect(r.route.distance_miles).above(0);",
+                  "let prev=-1,total=0;",
+                  "for(const p of r.fuel_stops){",
+                  "pm.expect(p.distance_from_start_miles).above(prev);",
+                  "prev=p.distance_from_start_miles;",
+                  "pm.expect(p.fuel_after_purchase_gallons).at.most(r.vehicle.tank_capacity_gallons);",
+                  "pm.expect(p.fuel_on_arrival_gallons).at.least(0);",
+                  "total+=Number(p.purchase_cost);",
+                  "}",
+                  "pm.expect(total).closeTo(Number(r.summary.total_fuel_cost),.001);",
+                  "pm.expect(r.vehicle.initial_fuel_gallons+r.summary.total_fuel_purchased_gallons-r.summary.total_fuel_consumed_gallons).closeTo(r.summary.remaining_fuel_gallons,.00001);",
+                  "pm.expect(r.metadata.routing_api_calls).at.most(1);",
+                  "pm.expect(r.map.url).to.include(r.route_id);",
+                  "});}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Two stops",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/routes/optimize/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"New York, NY\",\n  \"finish\": \"Chicago, IL\",\n  \"initial_fuel_gallons\": 20,\n  \"demo\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "if(r.success){",
+                  "pm.environment.set('route_id',r.route_id);",
+                  "pm.environment.set('map_url',r.map.url);",
+                  "pm.test('Fuel conservation and purchase costs',()=>{",
+                  "pm.expect(r.route.distance_miles).above(0);",
+                  "let prev=-1,total=0;",
+                  "for(const p of r.fuel_stops){",
+                  "pm.expect(p.distance_from_start_miles).above(prev);",
+                  "prev=p.distance_from_start_miles;",
+                  "pm.expect(p.fuel_after_purchase_gallons).at.most(r.vehicle.tank_capacity_gallons);",
+                  "pm.expect(p.fuel_on_arrival_gallons).at.least(0);",
+                  "total+=Number(p.purchase_cost);",
+                  "}",
+                  "pm.expect(total).closeTo(Number(r.summary.total_fuel_cost),.001);",
+                  "pm.expect(r.vehicle.initial_fuel_gallons+r.summary.total_fuel_purchased_gallons-r.summary.total_fuel_consumed_gallons).closeTo(r.summary.remaining_fuel_gallons,.00001);",
+                  "pm.expect(r.metadata.routing_api_calls).at.most(1);",
+                  "pm.expect(r.map.url).to.include(r.route_id);",
+                  "});}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Repeat two stops",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/routes/optimize/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"New York, NY\",\n  \"finish\": \"Chicago, IL\",\n  \"initial_fuel_gallons\": 20,\n  \"demo\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "if(r.success){",
+                  "pm.environment.set('route_id',r.route_id);",
+                  "pm.environment.set('map_url',r.map.url);",
+                  "pm.test('Fuel conservation and purchase costs',()=>{",
+                  "pm.expect(r.route.distance_miles).above(0);",
+                  "let prev=-1,total=0;",
+                  "for(const p of r.fuel_stops){",
+                  "pm.expect(p.distance_from_start_miles).above(prev);",
+                  "prev=p.distance_from_start_miles;",
+                  "pm.expect(p.fuel_after_purchase_gallons).at.most(r.vehicle.tank_capacity_gallons);",
+                  "pm.expect(p.fuel_on_arrival_gallons).at.least(0);",
+                  "total+=Number(p.purchase_cost);",
+                  "}",
+                  "pm.expect(total).closeTo(Number(r.summary.total_fuel_cost),.001);",
+                  "pm.expect(r.vehicle.initial_fuel_gallons+r.summary.total_fuel_purchased_gallons-r.summary.total_fuel_consumed_gallons).closeTo(r.summary.remaining_fuel_gallons,.00001);",
+                  "pm.expect(r.metadata.routing_api_calls).at.most(1);",
+                  "pm.expect(r.map.url).to.include(r.route_id);",
+                  "});}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 \u00b7 Stored results",
+      "item": [
+        {
+          "name": "Result",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/routes/{{route_id}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GeoJSON",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/routes/{{route_id}}/geojson/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Map HTML",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/routes/{{route_id}}/map/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 \u00b7 Live routing",
+      "item": [
+        {
+          "name": "Short trip",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/routes/optimize/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"New York, NY\",\n  \"finish\": \"Philadelphia, PA\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "if(r.success){",
+                  "pm.environment.set('route_id',r.route_id);",
+                  "pm.environment.set('map_url',r.map.url);",
+                  "pm.test('Fuel conservation and purchase costs',()=>{",
+                  "pm.expect(r.route.distance_miles).above(0);",
+                  "let prev=-1,total=0;",
+                  "for(const p of r.fuel_stops){",
+                  "pm.expect(p.distance_from_start_miles).above(prev);",
+                  "prev=p.distance_from_start_miles;",
+                  "pm.expect(p.fuel_after_purchase_gallons).at.most(r.vehicle.tank_capacity_gallons);",
+                  "pm.expect(p.fuel_on_arrival_gallons).at.least(0);",
+                  "total+=Number(p.purchase_cost);",
+                  "}",
+                  "pm.expect(total).closeTo(Number(r.summary.total_fuel_cost),.001);",
+                  "pm.expect(r.vehicle.initial_fuel_gallons+r.summary.total_fuel_purchased_gallons-r.summary.total_fuel_consumed_gallons).closeTo(r.summary.remaining_fuel_gallons,.00001);",
+                  "pm.expect(r.metadata.routing_api_calls).at.most(1);",
+                  "pm.expect(r.map.url).to.include(r.route_id);",
+                  "});}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Coordinates",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/routes/optimize/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": {\n    \"latitude\": 40.7128,\n    \"longitude\": -74.006\n  },\n  \"finish\": {\n    \"latitude\": 39.95238,\n    \"longitude\": -75.16362\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "if(r.success){",
+                  "pm.environment.set('route_id',r.route_id);",
+                  "pm.environment.set('map_url',r.map.url);",
+                  "pm.test('Fuel conservation and purchase costs',()=>{",
+                  "pm.expect(r.route.distance_miles).above(0);",
+                  "let prev=-1,total=0;",
+                  "for(const p of r.fuel_stops){",
+                  "pm.expect(p.distance_from_start_miles).above(prev);",
+                  "prev=p.distance_from_start_miles;",
+                  "pm.expect(p.fuel_after_purchase_gallons).at.most(r.vehicle.tank_capacity_gallons);",
+                  "pm.expect(p.fuel_on_arrival_gallons).at.least(0);",
+                  "total+=Number(p.purchase_cost);",
+                  "}",
+                  "pm.expect(total).closeTo(Number(r.summary.total_fuel_cost),.001);",
+                  "pm.expect(r.vehicle.initial_fuel_gallons+r.summary.total_fuel_purchased_gallons-r.summary.total_fuel_consumed_gallons).closeTo(r.summary.remaining_fuel_gallons,.00001);",
+                  "pm.expect(r.metadata.routing_api_calls).at.most(1);",
+                  "pm.expect(r.map.url).to.include(r.route_id);",
+                  "});}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 \u00b7 Assessment routes using supplied prices",
+      "item": [
+        {
+          "name": "Midwest",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/routes/optimize/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"New York, NY\",\n  \"finish\": \"Chicago, IL\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "if(r.success){",
+                  "pm.environment.set('route_id',r.route_id);",
+                  "pm.environment.set('map_url',r.map.url);",
+                  "pm.test('Fuel conservation and purchase costs',()=>{",
+                  "pm.expect(r.route.distance_miles).above(0);",
+                  "let prev=-1,total=0;",
+                  "for(const p of r.fuel_stops){",
+                  "pm.expect(p.distance_from_start_miles).above(prev);",
+                  "prev=p.distance_from_start_miles;",
+                  "pm.expect(p.fuel_after_purchase_gallons).at.most(r.vehicle.tank_capacity_gallons);",
+                  "pm.expect(p.fuel_on_arrival_gallons).at.least(0);",
+                  "total+=Number(p.purchase_cost);",
+                  "}",
+                  "pm.expect(total).closeTo(Number(r.summary.total_fuel_cost),.001);",
+                  "pm.expect(r.vehicle.initial_fuel_gallons+r.summary.total_fuel_purchased_gallons-r.summary.total_fuel_consumed_gallons).closeTo(r.summary.remaining_fuel_gallons,.00001);",
+                  "pm.expect(r.metadata.routing_api_calls).at.most(1);",
+                  "pm.expect(r.map.url).to.include(r.route_id);",
+                  "});}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cross country",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/routes/optimize/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"New York, NY\",\n  \"finish\": \"Los Angeles, CA\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "if(r.success){",
+                  "pm.environment.set('route_id',r.route_id);",
+                  "pm.environment.set('map_url',r.map.url);",
+                  "pm.test('Fuel conservation and purchase costs',()=>{",
+                  "pm.expect(r.route.distance_miles).above(0);",
+                  "let prev=-1,total=0;",
+                  "for(const p of r.fuel_stops){",
+                  "pm.expect(p.distance_from_start_miles).above(prev);",
+                  "prev=p.distance_from_start_miles;",
+                  "pm.expect(p.fuel_after_purchase_gallons).at.most(r.vehicle.tank_capacity_gallons);",
+                  "pm.expect(p.fuel_on_arrival_gallons).at.least(0);",
+                  "total+=Number(p.purchase_cost);",
+                  "}",
+                  "pm.expect(total).closeTo(Number(r.summary.total_fuel_cost),.001);",
+                  "pm.expect(r.vehicle.initial_fuel_gallons+r.summary.total_fuel_purchased_gallons-r.summary.total_fuel_consumed_gallons).closeTo(r.summary.remaining_fuel_gallons,.00001);",
+                  "pm.expect(r.metadata.routing_api_calls).at.most(1);",
+                  "pm.expect(r.map.url).to.include(r.route_id);",
+                  "});}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chicago \u00b7 20 gallons at departure",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/routes/optimize/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"New York, NY\",\n  \"finish\": \"Chicago, IL\",\n  \"initial_fuel_gallons\": 20\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "const r=pm.response.json();",
+                  "if(r.success){",
+                  "pm.environment.set('route_id',r.route_id);",
+                  "pm.environment.set('map_url',r.map.url);",
+                  "pm.test('Fuel conservation and purchase costs',()=>{",
+                  "pm.expect(r.route.distance_miles).above(0);",
+                  "let prev=-1,total=0;",
+                  "for(const p of r.fuel_stops){",
+                  "pm.expect(p.distance_from_start_miles).above(prev);",
+                  "prev=p.distance_from_start_miles;",
+                  "pm.expect(p.fuel_after_purchase_gallons).at.most(r.vehicle.tank_capacity_gallons);",
+                  "pm.expect(p.fuel_on_arrival_gallons).at.least(0);",
+                  "total+=Number(p.purchase_cost);",
+                  "}",
+                  "pm.expect(total).closeTo(Number(r.summary.total_fuel_cost),.001);",
+                  "pm.expect(r.vehicle.initial_fuel_gallons+r.summary.total_fuel_purchased_gallons-r.summary.total_fuel_consumed_gallons).closeTo(r.summary.remaining_fuel_gallons,.00001);",
+                  "pm.expect(r.metadata.routing_api_calls).at.most(1);",
+                  "pm.expect(r.map.url).to.include(r.route_id);",
+                  "});}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 \u00b7 Errors",
+      "item": [
+        {
+          "name": "Missing start",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/routes/optimize/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"finish\": \"Chicago, IL\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown city",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/routes/optimize/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"finish\": \"Chicago, IL\",\n  \"start\": \"zzzzunknown\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',()=>pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Outside US",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/routes/optimize/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"finish\": \"Chicago, IL\",\n  \"start\": {\n    \"latitude\": 48.86,\n    \"longitude\": 2.35\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Same city",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/routes/optimize/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"finish\": \"Chicago, IL\",\n  \"start\": \"Chicago, IL\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Over capacity",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/routes/optimize/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"finish\": \"Chicago, IL\",\n  \"start\": \"Miami, FL\",\n  \"initial_fuel_gallons\": 55\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

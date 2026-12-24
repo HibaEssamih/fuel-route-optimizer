@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FuelRoute · Trip planner</title>
+<link rel="stylesheet" href="/static/leaflet.css"><link rel="stylesheet" href="/static/style.css?v=2">
+<body data-id="{{pk}}"><header><svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#08765e"/><path d="M10 29h14a5 5 0 0 0 0-10h-8a5 5 0 0 1 0-10h13m-4-4 4 4-4 4" stroke="white" stroke-width="3" fill="none"/></svg><strong>Fuel<span>Route</span></strong><small id="health"></small><a href="/api/docs/">API docs ↗</a></header>
+<main><aside><form id="plan">
+<div class="row"><h1>Plan a trip</h1><button type="button" id="clearTrip">Reset</button></div>
+<label>From<input id="origin" required maxlength="200" value="New York, NY"></label>
+<button id="swap" type="button" title="Swap locations" aria-label="Swap locations">⇅</button>
+<label>To<input id="destination" required maxlength="200" value="Chicago, IL"></label>
+<label>Starting fuel (gal)<input id="fuel" type="number" min="0" max="{{capacity}}" step="0.001" value="{{capacity}}" required></label>
+<p>{{range}} mi range &nbsp; · &nbsp; {{mpg}} MPG &nbsp; · &nbsp; {{capacity}} gal tank</p>
+<button class="primary">Optimize route →</button>
+<button type="button" id="demo">New York → Los Angeles · live</button></form>
+<div role="status" id="msg">Use US city names with state abbreviations. Starting fuel is prepaid.</div><section id="result"></section></aside>
+<div id="map" aria-label="Route map"></div></main>
+<script src="/static/leaflet.js"></script><script src="/static/atlas.js"></script><script src="/static/main.js?v=2"></script></body></html>

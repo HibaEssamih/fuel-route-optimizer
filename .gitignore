@@ -1,0 +1,12 @@
+.env
+*.sqlite3
+*.pyc
+__pycache__/
+.venv/
+.coverage
+.pytest_cache/
+.ruff_cache/
+public/
+data/raw/*
+!data/raw/.gitkeep
+.git/
